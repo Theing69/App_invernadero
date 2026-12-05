@@ -11,19 +11,21 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { useAuthStore } from '../store/useAuthStore';
 import { useGreenhouseStore } from '../store/useGreenhouseStore';
 import { PALETTES, DESIGN_TOKENS } from '../theme/palette';
 import { UserProfile } from '../types/auth.types';
+import { DrawerParamList } from '../types/navigation.types';
 
 export const SettingsScreen: React.FC = () => {
+  const navigation = useNavigation<DrawerNavigationProp<DrawerParamList>>();
   const { theme, toggleTheme } = useGreenhouseStore();
   const {
     profile,
     usersList,
     isLoadingUsers,
-    setMenuOpen,
-    setActiveScreen,
     fetchAllProfiles,
     createOperatorAccount,
     updateUserAccount,
@@ -166,7 +168,7 @@ export const SettingsScreen: React.FC = () => {
               styles.iconBtn,
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
-            onPress={() => setMenuOpen(true)}
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
             activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel="Abrir menú de navegación"
@@ -198,7 +200,7 @@ export const SettingsScreen: React.FC = () => {
               styles.iconBtn,
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
-            onPress={() => setActiveScreen('DASHBOARD')}
+            onPress={() => navigation.navigate('Dashboard')}
             activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel="Volver al Panel de Monitoreo"

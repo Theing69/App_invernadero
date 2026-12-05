@@ -2,8 +2,8 @@
 import React from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useGreenhouseStore } from '../store/useGreenhouseStore';
-import { useAuthStore } from '../store/useAuthStore';
 import { PALETTES, DESIGN_TOKENS } from '../theme/palette';
 import { TelemetryChart } from '../components/TelemetryChart';
 import { ControlPanel } from '../components/ControlPanel';
@@ -28,7 +28,7 @@ export const DashboardScreen: React.FC = () => {
     deactivateValve,
   } = useGreenhouseStore();
 
-  const { setMenuOpen } = useAuthStore();
+  const navigation = useNavigation();
 
   // Conexión MQTT en tiempo real con el ESP32-S3
   useMqttGreenhouse();
@@ -53,7 +53,7 @@ export const DashboardScreen: React.FC = () => {
               styles.themeToggleBtn,
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
-            onPress={() => setMenuOpen(true)}
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Abrir menú principal y perfil de usuario"

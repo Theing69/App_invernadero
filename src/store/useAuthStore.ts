@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { ActiveScreen, UserProfile } from '../types/auth.types';
+import { UserProfile } from '../types/auth.types';
 
 interface AuthState {
   session: Session | null;
@@ -13,13 +13,7 @@ interface AuthState {
   isLoadingUsers: boolean;
   authError: string | null;
 
-  // Navegación interna y Drawer Hamburguesa
-  activeScreen: ActiveScreen;
-  isMenuOpen: boolean;
-
-  // Acciones de Navegación
-  setActiveScreen: (screen: ActiveScreen) => void;
-  setMenuOpen: (open: boolean) => void;
+  // Acciones de Estado
   clearAuthError: () => void;
 
   // Acciones de Autenticación
@@ -50,11 +44,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoadingAuth: false,
   isLoadingUsers: false,
   authError: null,
-  activeScreen: 'DASHBOARD',
-  isMenuOpen: false,
 
-  setActiveScreen: (screen) => set({ activeScreen: screen, isMenuOpen: false }),
-  setMenuOpen: (open) => set({ isMenuOpen: open }),
   clearAuthError: () => set({ authError: null }),
 
   initializeAuth: async () => {
@@ -97,8 +87,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             session: null,
             profile: null,
             usersList: [],
-            activeScreen: 'DASHBOARD',
-            isMenuOpen: false,
           });
           return;
         }
@@ -165,20 +153,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       profile: profile as UserProfile,
       isLoadingAuth: false,
       authError: null,
-      activeScreen: 'DASHBOARD',
     });
 
     return true;
   },
 
   signOut: async () => {
-    set({ isLoadingAuth: true, isMenuOpen: false });
+    set({ isLoadingAuth: true });
     await supabase.auth.signOut();
     set({
       session: null,
       profile: null,
       usersList: [],
-      activeScreen: 'DASHBOARD',
       isLoadingAuth: false,
     });
   },

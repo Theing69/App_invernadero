@@ -3,19 +3,9 @@ import { useEffect } from 'react';
 import { useGreenhouseStore } from '../store/useGreenhouseStore';
 
 export const useTelemetrySimulator = (enabled: boolean = true) => {
-  const ingestTelemetry = useGreenhouseStore((state) => state.ingestTelemetry);
-  const tickTimers = useGreenhouseStore((state) => state.tickTimers);
+  const syncFromEsp32 = useGreenhouseStore((state) => state.syncFromEsp32);
 
-  // Reloj de 1 segundo para la cuenta regresiva de las electroválvulas en modo MANUAL
-  useEffect(() => {
-    const timerInterval = setInterval(() => {
-      tickTimers();
-    }, 1000);
-
-    return () => clearInterval(timerInterval);
-  }, [tickTimers]);
-
-  // Simulación de telemetría cada 3 segundos
+  // Simulación de telemetría cada 3 segundos compatible con syncFromEsp32
   useEffect(() => {
     if (!enabled) return;
 
@@ -34,15 +24,22 @@ export const useTelemetrySimulator = (enabled: boolean = true) => {
         return Math.min(95, Math.max(15, Number((current + delta).toFixed(1))));
       };
 
-      ingestTelemetry({
+      syncFromEsp32({
+        modo: state.operationMode,
+        autoEnabled: state.autoEnabled,
         ambientTemp: Number(nextAmbientTemp.toFixed(1)),
         leftMoisture: calcNextMoisture(left.soilMoisture, left.valveOpen, state.pumpActive),
         rightMoisture: calcNextMoisture(right.soilMoisture, right.valveOpen, state.pumpActive),
         leftTemp: Number((nextAmbientTemp - 0.3 + Math.random() * 0.4).toFixed(1)),
         rightTemp: Number((nextAmbientTemp + 0.2 + Math.random() * 0.4).toFixed(1)),
+        leftValve: left.valveOpen,
+        rightValve: right.valveOpen,
+        pump: state.pumpActive,
+        leftRemaining: Math.max(0, left.remainingSeconds - 3),
+        rightRemaining: Math.max(0, right.remainingSeconds - 3),
       });
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [enabled, ingestTelemetry]);
+  }, [enabled, syncFromEsp32]);
 };

@@ -1,17 +1,24 @@
-// App.tsx
+import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 import { useAuthStore } from './src/store/useAuthStore';
 import { useGreenhouseStore } from './src/store/useGreenhouseStore';
 import { PALETTES } from './src/theme/palette';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
+import { MapScreen } from './src/screens/MapScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
-import { HamburgerMenu } from './src/components/HamburgerMenu';
+import { CustomDrawerContent } from './src/components/CustomDrawerContent';
+import { DrawerParamList } from './src/types/navigation.types';
+
+const Drawer = createDrawerNavigator<DrawerParamList>();
 
 export default function App() {
   const { theme } = useGreenhouseStore();
-  const { session, isInitialized, activeScreen, initializeAuth } = useAuthStore();
+  const { session, isInitialized, initializeAuth } = useAuthStore();
   const colors = PALETTES[theme];
 
   useEffect(() => {
@@ -20,29 +27,53 @@ export default function App() {
 
   if (!isInitialized) {
     return (
-      <View style={[styles.centered, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
+      <SafeAreaProvider>
+        <View style={[styles.centered, { backgroundColor: colors.background }]}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </SafeAreaProvider>
     );
   }
 
-  // Guardia de ruta: sin sesión activa redirige siempre al Login
+  // Guardia de ruta: sin sesión activa redirige siempre al Login fuera del Drawer
   if (!session) {
-    return <LoginScreen />;
+    return (
+      <SafeAreaProvider>
+        <LoginScreen />
+      </SafeAreaProvider>
+    );
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {activeScreen === 'DASHBOARD' ? <DashboardScreen /> : <SettingsScreen />}
-      <HamburgerMenu />
-    </View>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <Drawer.Navigator
+          initialRouteName="Dashboard"
+          drawerContent={(props) => <CustomDrawerContent {...props} />}
+          screenOptions={{
+            headerShown: false,
+            drawerType: 'front',
+            overlayColor: 'rgba(18, 18, 17, 0.55)',
+            drawerStyle: {
+              width: '82%',
+              maxWidth: 330,
+              backgroundColor: colors.surface,
+            },
+            sceneStyle: {
+              backgroundColor: colors.background,
+            },
+          }}
+        >
+          <Drawer.Screen name="Dashboard" component={DashboardScreen} />
+          <Drawer.Screen name="Map" component={MapScreen} />
+          <Drawer.Screen name="Settings" component={SettingsScreen} />
+        </Drawer.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   centered: {
     flex: 1,
     alignItems: 'center',
